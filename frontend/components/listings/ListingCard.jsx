@@ -9,8 +9,8 @@ export default function ListingCard({ listing }) {
   
   return (
     <Link href={`/listings/${listing._id}`} className="group block h-full">
-      <div className="bg-white rounded-xl overflow-hidden border border-gray-200 shadow-sm transition-all duration-200 hover:shadow-md hover:border-indigo-300 h-full flex flex-col">
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
+      <div className="bg-white dark:bg-gray-800 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm transition-all duration-200 hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-600 h-full flex flex-col">
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100 dark:bg-gray-700">
           <Image 
             src={imageUrl} 
             alt={listing.title}
@@ -41,30 +41,30 @@ export default function ListingCard({ listing }) {
         </div>
         <div className="p-4 flex flex-col flex-grow">
           <div className="flex items-start justify-between gap-2 mb-2">
-            <h3 className="text-lg font-semibold text-gray-900 line-clamp-1 group-hover:text-indigo-600 transition-colors">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white line-clamp-1 group-hover:text-indigo-600 transition-colors">
               {listing.title}
             </h3>
           </div>
           
           <div className="flex items-center gap-2 mb-3 mt-auto">
-            <span className="text-xs text-gray-500 uppercase tracking-wider">{listing.category}</span>
-            <span className="w-1 h-1 rounded-full bg-gray-300"></span>
-            <span className="text-xs text-gray-500">{getConditionLabel(listing.condition)}</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">{listing.category}</span>
+            <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-600"></span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">{getConditionLabel(listing.condition)}</span>
           </div>
 
-          <div className="mt-auto border-t border-gray-100 pt-3 flex flex-col gap-1">
+          <div className="mt-auto border-t border-gray-100 dark:border-gray-700 pt-3 flex flex-col gap-1">
             {['RENT', 'RENT_AND_SALE'].includes(listing.transactionType) && (
               <div className="flex justify-between items-end">
-                <span className="text-sm text-gray-500">Rent</span>
+                <span className="text-sm text-gray-500 dark:text-gray-400">Rent</span>
                 <span className="font-bold text-indigo-600">
-                  {formatCurrency(listing.rentalPrice?.amount)} <span className="text-xs text-gray-500 font-normal">/{listing.rentalPrice?.unit}</span>
+                  {formatCurrency(listing.rentalPrice?.amount)} <span className="text-xs text-gray-500 dark:text-gray-400 font-normal">/{listing.rentalPrice?.unit}</span>
                 </span>
               </div>
             )}
             {['SALE', 'RENT_AND_SALE'].includes(listing.transactionType) && (
               <div className="flex justify-between items-end mt-1">
-                <span className="text-sm text-gray-500">Buy</span>
-                <span className="font-bold text-gray-900">
+                <span className="text-sm text-gray-500 dark:text-gray-400">Buy</span>
+                <span className="font-bold text-gray-900 dark:text-white">
                   {formatCurrency(listing.salePrice)}
                 </span>
               </div>

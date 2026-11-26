@@ -12,17 +12,12 @@ export default function CompleteRentalModal({ isOpen, onClose, rental, onComplet
   const handleChoice = async (makeAvailable) => {
     try {
       setLoading(true);
-      
-      // First mark the rental as complete
       await rentals.complete(rental._id);
-      
-      // Then handle the listing visibility
       if (makeAvailable) {
         await listings.update(rental.listingId._id || rental.listingId, { status: 'ACTIVE' });
       } else {
         await listings.delete(rental.listingId._id || rental.listingId);
       }
-      
       toast.success(makeAvailable ? 'Item marked complete and is available again.' : 'Item marked complete and removed from marketplace.');
       onComplete();
       onClose();
@@ -36,10 +31,10 @@ export default function CompleteRentalModal({ isOpen, onClose, rental, onComplet
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Complete Rental">
       <div className="space-y-4">
-        <p className="text-gray-600">
+        <p className="text-gray-600 dark:text-gray-400">
           The rental period for <strong>{rental.listingId?.title}</strong> is now finished. 
         </p>
-        <p className="font-medium text-gray-900">
+        <p className="font-medium text-gray-900 dark:text-white">
           Would you like to make this item available again on the marketplace?
         </p>
         
@@ -51,7 +46,6 @@ export default function CompleteRentalModal({ isOpen, onClose, rental, onComplet
           >
             Yes, make it Available
           </Button>
-          
           <Button 
             variant="danger" 
             className="w-full" 
@@ -60,7 +54,6 @@ export default function CompleteRentalModal({ isOpen, onClose, rental, onComplet
           >
             No, Delete the listing
           </Button>
-          
           <Button 
             variant="ghost" 
             className="w-full" 

@@ -38,13 +38,13 @@ export default function ImageUploader({ maxImages = 5, onImagesChange }) {
 
   return (
     <div className="w-full">
-      <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md hover:border-indigo-500 transition-colors bg-gray-50">
+      <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-md hover:border-indigo-500 transition-colors bg-gray-50 dark:bg-gray-800">
         <div className="space-y-1 text-center">
-          <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
-          <div className="flex text-sm text-gray-600 justify-center">
+          <UploadCloud className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
+          <div className="flex text-sm text-gray-600 dark:text-gray-400 justify-center">
             <label
               htmlFor="file-upload"
-              className="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500 px-2 py-1"
+              className="relative cursor-pointer bg-white dark:bg-gray-700 rounded-md font-medium text-indigo-600 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500 px-2 py-1"
             >
               <span>Upload files</span>
               <input
@@ -60,14 +60,14 @@ export default function ImageUploader({ maxImages = 5, onImagesChange }) {
             </label>
             <p className="pl-1 py-1">or drag and drop</p>
           </div>
-          <p className="text-xs text-gray-500">PNG, JPG, GIF up to 5MB each ({images.length}/{maxImages})</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">PNG, JPG, GIF up to 5MB each ({images.length}/{maxImages})</p>
         </div>
       </div>
 
       {previewUrls.length > 0 && (
         <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
           {previewUrls.map((url, index) => (
-            <div key={url} className="relative group rounded-lg overflow-hidden aspect-square border border-gray-200">
+            <div key={url} className="relative group rounded-lg overflow-hidden aspect-square border border-gray-200 dark:border-gray-700">
               <Image src={url} alt={`Preview ${index}`} fill className="object-cover" />
               <button
                 type="button"

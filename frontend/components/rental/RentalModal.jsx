@@ -107,7 +107,7 @@ export default function RentalModal({ isOpen, onClose, listing }) {
     <Modal isOpen={isOpen} onClose={onClose} title={`Rent ${listing?.title}`}>
       <form onSubmit={handleSubmit} className="space-y-4">
         {bookedDates.length > 0 && (
-          <div className="bg-yellow-50 text-yellow-800 p-3 rounded-md text-sm border border-yellow-200">
+          <div className="bg-yellow-50 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 p-3 rounded-md text-sm border border-yellow-200 dark:border-yellow-800">
             <strong>Unavailable Dates:</strong>
             <ul className="list-disc pl-5 mt-1">
               {bookedDates.map((range, idx) => (
@@ -147,19 +147,19 @@ export default function RentalModal({ isOpen, onClose, listing }) {
         />
 
         {calculatePrice > 0 && (
-          <div className="bg-gray-50 p-4 rounded-md mt-4 space-y-2">
-            <h4 className="text-sm font-medium text-gray-900">Price Breakdown</h4>
+          <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-md mt-4 space-y-2">
+            <h4 className="text-sm font-medium text-gray-900 dark:text-white">Price Breakdown</h4>
             <div className="flex justify-between text-sm">
-              <span className="text-gray-500">Rental Fee</span>
+              <span className="text-gray-500 dark:text-gray-400">Rental Fee</span>
               <span>{formatCurrency(calculatePrice - (listing.securityDeposit || 0))}</span>
             </div>
             {listing.securityDeposit > 0 && (
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Security Deposit (Refundable)</span>
+                <span className="text-gray-500 dark:text-gray-400">Security Deposit (Refundable)</span>
                 <span>{formatCurrency(listing.securityDeposit)}</span>
               </div>
             )}
-            <div className="pt-2 border-t border-gray-200 flex justify-between font-bold">
+            <div className="pt-2 border-t border-gray-200 dark:border-gray-600 flex justify-between font-bold">
               <span>Total Estimated</span>
               <span className="text-indigo-600">{formatCurrency(calculatePrice)}</span>
             </div>
@@ -168,12 +168,12 @@ export default function RentalModal({ isOpen, onClose, listing }) {
 
         {calculatePrice > 0 && (
           <div className="mt-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
-            <div className="flex items-center p-3 border-2 border-indigo-500 rounded-lg bg-indigo-50">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Payment Method</label>
+            <div className="flex items-center p-3 border-2 border-indigo-500 rounded-lg bg-indigo-50 dark:bg-indigo-950">
               <input type="radio" checked readOnly className="h-4 w-4 text-indigo-600" />
               <div className="ml-3">
-                <span className="text-sm font-semibold text-gray-900">💵 Cash on Delivery (COD)</span>
-                <p className="text-xs text-gray-500">Pay in cash when you receive the item.</p>
+                <span className="text-sm font-semibold text-gray-900 dark:text-white">💵 Cash on Delivery (COD)</span>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Pay in cash when you receive the item.</p>
               </div>
             </div>
           </div>
