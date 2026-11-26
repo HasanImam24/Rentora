@@ -32,7 +32,7 @@ export default function RegisterPage() {
       return toast.error('Passwords do not match');
     }
     if (formData.password.length < 6) {
-      return toast.error('Password must be at least 6 characters long');
+      return toast.error('Password must be at least 6 characters long & uppercase-lowercase & numbers');
     }
 
     try {
@@ -67,7 +67,7 @@ export default function RegisterPage() {
             type="text"
             label="Full Name"
             icon={User}
-            placeholder="John Doe"
+            placeholder="Abdul Karim"
             value={formData.name}
             onChange={handleChange}
             required
@@ -89,7 +89,7 @@ export default function RegisterPage() {
             type="tel"
             label="Phone Number"
             icon={Phone}
-            placeholder="+1 (555) 000-0000"
+            placeholder="+88 01500 000000"
             value={formData.phone}
             onChange={handleChange}
             required

@@ -29,8 +29,17 @@ export const getAllUsers = async (req, res, next) => {
     const filter = search ? { $or: [{ name: new RegExp(search, 'i') }, { email: new RegExp(search, 'i') }] } : {};
     
     const skip = (page - 1) * limit;
-    const users = await User.find(filter).select('-passwordHash').skip(skip).limit(Number(limit));
+    const rawUsers = await User.find(filter).select('-passwordHash').skip(skip).limit(Number(limit));
     const total = await User.countDocuments(filter);
+
+    // Ensure each user has a status string field for the frontend
+    const users = rawUsers.map(u => {
+      const obj = u.toObject();
+      if (!obj.status) {
+        obj.status = obj.isActive ? 'active' : 'suspended';
+      }
+      return obj;
+    });
     
     sendSuccess(res, 200, 'Users retrieved successfully', { users, total, page: Number(page), pages: Math.ceil(total / limit) });
   } catch (error) {
@@ -44,9 +53,40 @@ export const toggleUserStatus = async (req, res, next) => {
     if (!user) return sendError(res, 404, 'User not found');
     
     user.isActive = !user.isActive;
+    user.status = user.isActive ? 'active' : 'suspended';
     await user.save();
     
     sendSuccess(res, 200, 'User status updated successfully', { user });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const banUser = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return sendError(res, 404, 'User not found');
+    if (user.role === 'ADMIN') return sendError(res, 400, 'Cannot ban an admin');
+    
+    user.status = 'banned';
+    user.isActive = false;
+    await user.save();
+    
+    sendSuccess(res, 200, 'User banned successfully', { user });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteUser = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return sendError(res, 404, 'User not found');
+    if (user.role === 'ADMIN') return sendError(res, 400, 'Cannot delete an admin');
+    
+    await User.findByIdAndDelete(req.params.id);
+    
+    sendSuccess(res, 200, 'User deleted successfully');
   } catch (error) {
     next(error);
   }

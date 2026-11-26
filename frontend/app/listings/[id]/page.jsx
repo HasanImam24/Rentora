@@ -10,7 +10,7 @@ import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import RentalModal from '@/components/rental/RentalModal';
 import toast from 'react-hot-toast';
-import { MapPin, Shield, Calendar, User, Clock, CheckCircle } from 'lucide-react';
+import { MapPin, Shield, Calendar, User, Clock, CheckCircle, Minus, Plus } from 'lucide-react';
 
 export default function ListingDetailPage() {
   const params = useParams();
@@ -25,6 +25,12 @@ export default function ListingDetailPage() {
   const [showBuyModal, setShowBuyModal] = useState(false);
   const [contactPhone, setContactPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
+
+  // Price editing state
+  const [isEditingPrice, setIsEditingPrice] = useState(false);
+  const [editRentalPrice, setEditRentalPrice] = useState(0);
+  const [editSalePrice, setEditSalePrice] = useState(0);
+  const [priceUpdateLoading, setPriceUpdateLoading] = useState(false);
 
   useEffect(() => {
     const fetchListing = async () => {
@@ -41,6 +47,13 @@ export default function ListingDetailPage() {
     };
     if (params.id) fetchListing();
   }, [params.id, router]);
+
+  useEffect(() => {
+    if (listing) {
+      setEditRentalPrice(listing.rentalPrice?.amount || 0);
+      setEditSalePrice(listing.salePrice || 0);
+    }
+  }, [listing]);
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
@@ -75,6 +88,36 @@ export default function ListingDetailPage() {
       toast.error(error.message || 'Failed to complete purchase');
     } finally {
       setBuyLoading(false);
+    }
+  };
+
+  const handlePriceUpdate = async () => {
+    try {
+      setPriceUpdateLoading(true);
+      const updateData = {};
+      if (['RENT', 'RENT_AND_SALE'].includes(listing.transactionType)) {
+        updateData.rentalPrice = { amount: editRentalPrice, unit: listing.rentalPrice?.unit || 'DAY' };
+      }
+      if (['SALE', 'RENT_AND_SALE'].includes(listing.transactionType)) {
+        updateData.salePrice = editSalePrice;
+      }
+      const res = await listings.update(listing._id, updateData);
+      const updatedListing = res.data.data?.listing || res.data.data;
+      setListing(prev => ({ ...prev, ...updatedListing }));
+      toast.success('Prices updated successfully');
+      setIsEditingPrice(false);
+    } catch (error) {
+      toast.error(error.message || 'Failed to update prices');
+    } finally {
+      setPriceUpdateLoading(false);
+    }
+  };
+
+  const adjustPrice = (type, delta) => {
+    if (type === 'rental') {
+      setEditRentalPrice(prev => Math.max(0, prev + delta));
+    } else {
+      setEditSalePrice(prev => Math.max(0, prev + delta));
     }
   };
 
@@ -139,9 +182,27 @@ export default function ListingDetailPage() {
               {['RENT', 'RENT_AND_SALE'].includes(listing.transactionType) && (
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">Rent for</p>
-                  <p className="text-3xl font-bold text-indigo-600 mt-1">
-                    {formatCurrency(listing.rentalPrice?.amount)} <span className="text-base font-normal text-gray-500">/{listing.rentalPrice?.unit}</span>
-                  </p>
+                  {isEditingPrice ? (
+                    <div className="mt-2 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => adjustPrice('rental', -10)} className="p-1 rounded-full bg-gray-200 hover:bg-gray-300 transition"><Minus className="w-4 h-4" /></button>
+                        <input
+                          type="number"
+                          value={editRentalPrice}
+                          onChange={(e) => setEditRentalPrice(Math.max(0, Number(e.target.value)))}
+                          className="w-24 text-center border border-gray-300 rounded-md px-2 py-1 text-lg font-bold"
+                          min="0"
+                          step="1"
+                        />
+                        <button onClick={() => adjustPrice('rental', 10)} className="p-1 rounded-full bg-gray-200 hover:bg-gray-300 transition"><Plus className="w-4 h-4" /></button>
+                        <span className="text-sm text-gray-500">/{listing.rentalPrice?.unit}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-3xl font-bold text-indigo-600 mt-1">
+                      {formatCurrency(listing.rentalPrice?.amount)} <span className="text-base font-normal text-gray-500">/{listing.rentalPrice?.unit}</span>
+                    </p>
+                  )}
                   {listing.securityDeposit > 0 && (
                     <p className="text-xs text-gray-500 mt-2">+ {formatCurrency(listing.securityDeposit)} deposit</p>
                   )}
@@ -163,12 +224,28 @@ export default function ListingDetailPage() {
               {['SALE', 'RENT_AND_SALE'].includes(listing.transactionType) && (
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">Buy for</p>
-                  <p className="text-3xl font-bold text-gray-900 mt-1">
-                    {formatCurrency(listing.salePrice)}
-                  </p>
+                  {isEditingPrice ? (
+                    <div className="mt-2 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => adjustPrice('sale', -100)} className="p-1 rounded-full bg-gray-200 hover:bg-gray-300 transition"><Minus className="w-4 h-4" /></button>
+                        <input
+                          type="number"
+                          value={editSalePrice}
+                          onChange={(e) => setEditSalePrice(Math.max(0, Number(e.target.value)))}
+                          className="w-32 text-center border border-gray-300 rounded-md px-2 py-1 text-lg font-bold"
+                          min="0"
+                          step="1"
+                        />
+                        <button onClick={() => adjustPrice('sale', 100)} className="p-1 rounded-full bg-gray-200 hover:bg-gray-300 transition"><Plus className="w-4 h-4" /></button>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-3xl font-bold text-gray-900 mt-1">
+                      {formatCurrency(listing.salePrice)}
+                    </p>
+                  )}
                   {!isOwner && listing.status === 'ACTIVE' && (
                     <Button 
-                      variant={listing.transactionType === 'RENT_AND_SALE' ? 'secondary' : 'primary'} 
                       className="w-full mt-4 bg-purple-600 text-white hover:bg-purple-700 border-none"
                       onClick={handleBuyNow}
                       loading={buyLoading}
@@ -181,10 +258,22 @@ export default function ListingDetailPage() {
             </div>
 
             {isOwner && (
-              <div className="bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-lg flex justify-between items-center">
-                <span className="font-medium">This is your listing</span>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => router.push(`/dashboard/listings`)}>Manage</Button>
+              <div className="bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-lg space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="font-medium">This is your listing</span>
+                  <div className="flex gap-2">
+                    {isEditingPrice ? (
+                      <>
+                        <Button size="sm" onClick={handlePriceUpdate} loading={priceUpdateLoading}>Save Prices</Button>
+                        <Button variant="ghost" size="sm" onClick={() => { setIsEditingPrice(false); setEditRentalPrice(listing.rentalPrice?.amount || 0); setEditSalePrice(listing.salePrice || 0); }}>Cancel</Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button variant="outline" size="sm" onClick={() => setIsEditingPrice(true)}>Edit Prices</Button>
+                        <Button variant="outline" size="sm" onClick={() => router.push(`/dashboard/listings`)}>Manage</Button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             )}

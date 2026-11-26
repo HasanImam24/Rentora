@@ -53,15 +53,14 @@ export default function RentalModal({ isOpen, onClose, listing }) {
     const priceAmount = listing.rentalPrice?.amount || 0;
     const unit = listing.rentalPrice?.unit || 'DAY';
 
-    let multiplier = 0;
-    switch(unit) {
-      case 'DAY': multiplier = days; break;
-      case 'WEEK': multiplier = Math.ceil(days / 7); break;
-      case 'MONTH': multiplier = Math.ceil(days / 30); break;
-      default: multiplier = days;
-    }
+    // Convert to per-day rate (matches backend calculation)
+    let pricePerDay = priceAmount;
+    if (unit === 'WEEK') pricePerDay = priceAmount / 7;
+    else if (unit === 'MONTH') pricePerDay = priceAmount / 30;
 
-    return (multiplier * priceAmount) + (listing.securityDeposit || 0);
+    const rentalFee = days * pricePerDay;
+
+    return rentalFee + (listing.securityDeposit || 0);
   }, [startDate, endDate, listing]);
 
   const handleSubmit = async (e) => {

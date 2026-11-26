@@ -11,12 +11,14 @@ import { formatDate } from '@/lib/utils';
 export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(null);
 
   const fetchUsers = async () => {
     try {
       setLoading(true);
       const res = await admin.getUsers();
-      setUsers(res.data.data || []);
+      const responseData = res.data.data;
+      setUsers(Array.isArray(responseData) ? responseData : responseData?.users || []);
     } catch (error) {
       toast.error('Failed to load users');
     } finally {
@@ -30,12 +32,48 @@ export default function AdminUsersPage() {
 
   const handleToggleStatus = async (id) => {
     try {
+      setActionLoading(id);
       await admin.toggleUserStatus(id);
       toast.success('User status updated');
       fetchUsers();
     } catch (error) {
       toast.error('Failed to update user status');
+    } finally {
+      setActionLoading(null);
     }
+  };
+
+  const handleBan = async (id) => {
+    if (!window.confirm('Are you sure you want to ban this user?')) return;
+    try {
+      setActionLoading(id);
+      await admin.banUser(id);
+      toast.success('User banned successfully');
+      fetchUsers();
+    } catch (error) {
+      toast.error(error.message || 'Failed to ban user');
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to permanently delete this user? This cannot be undone.')) return;
+    try {
+      setActionLoading(id);
+      await admin.deleteUser(id);
+      toast.success('User deleted successfully');
+      fetchUsers();
+    } catch (error) {
+      toast.error(error.message || 'Failed to delete user');
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const getUserStatus = (user) => {
+    if (user.status) return user.status;
+    return user.isActive ? 'active' : 'suspended';
   };
 
   const columns = [
@@ -49,19 +87,47 @@ export default function AdminUsersPage() {
         </div>
       )
     },
-    { header: 'Role', accessor: 'role', render: (row) => <Badge status={row.role === 'admin' ? 'active' : 'pending'} label={row.role} /> },
-    { header: 'Status', accessor: 'status', render: (row) => <Badge status={row.status} /> },
+    { header: 'Role', accessor: 'role', render: (row) => <Badge status={row.role === 'ADMIN' ? 'active' : 'pending'} label={row.role} /> },
+    { header: 'Status', accessor: 'status', render: (row) => <Badge status={getUserStatus(row)} /> },
     { header: 'Joined', accessor: 'createdAt', render: (row) => formatDate(row.createdAt) },
     {
       header: 'Actions',
       accessor: 'actions',
-      render: (row) => (
-        row.role !== 'admin' && (
-          <Button size="sm" variant={row.status === 'active' ? 'danger' : 'primary'} onClick={() => handleToggleStatus(row._id)}>
-            {row.status === 'active' ? 'Suspend' : 'Activate'}
-          </Button>
-        )
-      )
+      render: (row) => {
+        if (row.role === 'ADMIN') return <span className="text-xs text-gray-400">Admin</span>;
+        const status = getUserStatus(row);
+        return (
+          <div className="flex gap-2 flex-wrap">
+            <Button
+              size="sm"
+              variant={status === 'active' ? 'danger' : 'primary'}
+              loading={actionLoading === row._id}
+              onClick={() => handleToggleStatus(row._id)}
+            >
+              {status === 'active' ? 'Suspend' : 'Activate'}
+            </Button>
+            {status !== 'banned' && (
+              <Button
+                size="sm"
+                variant="danger"
+                loading={actionLoading === row._id}
+                onClick={() => handleBan(row._id)}
+              >
+                Ban
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-red-600 hover:text-red-800"
+              loading={actionLoading === row._id}
+              onClick={() => handleDelete(row._id)}
+            >
+              Delete
+            </Button>
+          </div>
+        );
+      }
     }
   ];
 

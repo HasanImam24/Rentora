@@ -6,6 +6,7 @@ const userSchema = new mongoose.Schema({
   phone: { type: String },
   passwordHash: { type: String, required: true },
   role: { type: String, enum: ['USER', 'ADMIN'], default: 'USER' },
+  status: { type: String, enum: ['active', 'suspended', 'banned'], default: 'active' },
   isActive: { type: Boolean, default: true }
 }, { timestamps: true });
 

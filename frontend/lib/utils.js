@@ -30,6 +30,7 @@ export const getStatusColor = (status) => {
     case 'cancelled':
     case 'rejected':
     case 'inactive':
+    case 'banned':
       return 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300';
     case 'rented':
     case 'sold':
